@@ -4,6 +4,16 @@ FrSky transmitter cockpit widget for visualizing telemetry data.
 
 Tested on a FrSky X20 running ETHOS 1.6.6.
 
+## Preview
+
+Default values:
+
+![Default widget preview](images/preview-1.jpg)
+
+Example setup:
+
+![Example widget preview](images/preview-2.jpg)
+
 ## Layout
 
 - Left and right side columns: two stacked panels per side, with two generic telemetry blocks per panel.
