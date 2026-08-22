@@ -8,11 +8,11 @@ Tested on a FrSky X20 running ETHOS 1.6.6.
 
 Default values:
 
-![Default widget preview](images/preview-1.jpg)
+![Default widget preview](images/preview-2.jpg)
 
 Example setup:
 
-![Example widget preview](images/preview-2.jpg)
+![Example widget preview](images/preview-1.jpg)
 
 ## Layout
 
