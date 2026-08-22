@@ -1,4 +1,4 @@
-# FrSky X20 / ETHOS - Tandem + Neuron Hybrid Cockpit
+# FrSky X20 / ETHOS - Hybrid JL Cockpit
 
 FrSky transmitter cockpit widget for visualizing telemetry data.
 
@@ -41,9 +41,7 @@ Configure the lower switch strip:
 
 ## Notes
 
-- This widget is independent from the `/scripts/neuron` script.
 - The script folder is named `jl-cockpit` to avoid detection issues with long names.
-- Only the upper center row uses analog gauges. Side telemetry, lower center values, and switch panels use the same style as `/scripts/neuron`.
 - Switches interpret normalized values: `100` = up, `0` = center, `-100` = down.
 - To avoid `Max instructions count reached`, `wakeup()` spreads sensor reads across small batches.
 - Side telemetry blocks are generic and do not add fixed units such as `dB` or `%`.

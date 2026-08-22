@@ -153,9 +153,10 @@ local COLORS = {
 }
 
 local READS_PER_WAKEUP = 4
+local CENTER_VALUE_FONT = FONT_XL or FONT_L
 
 local function widgetName()
-    return "Neuron Gauges"
+    return "jl-cockpit"
 end
 
 local function clamp(value, minimum, maximum)
@@ -303,7 +304,6 @@ local function drawGauge(x, y, width, height, title, value, minimum, maximum, un
     end
 
     drawText(x + 7, y + height - 12, formatTelemetryValue(minimum), 0, COLORS.dim, FONT_XXS)
-    drawText(cx, y + height - 12, formatTelemetryValue((minimum + maximum) / 2), CENTERED, COLORS.dim, FONT_XXS)
     drawText(x + width - 7, y + height - 12, formatTelemetryValue(maximum), RIGHT, COLORS.dim, FONT_XXS)
     drawText(cx, y + height - 25, formatTelemetryValue(value), CENTERED, COLORS.white, FONT_STD)
 end
@@ -411,9 +411,9 @@ local function drawCenterValueBlock(x, y, width, height, title, value, configure
     drawText(x + 8, y + 7, title, 0, COLORS.dim, FONT_XS)
 
     if configured then
-        drawText(x + width - 8, y + math.floor(height / 2) - 2, formatTelemetryValue(value), RIGHT, COLORS.white, FONT_L)
+        drawText(x + width - 8, y + math.floor(height / 2) - 5, formatTelemetryValue(value), RIGHT, COLORS.white, CENTER_VALUE_FONT)
     else
-        drawText(x + width - 8, y + math.floor(height / 2) - 2, "--", RIGHT, COLORS.dim, FONT_L)
+        drawText(x + width - 8, y + math.floor(height / 2) - 5, "--", RIGHT, COLORS.dim, CENTER_VALUE_FONT)
     end
 end
 
