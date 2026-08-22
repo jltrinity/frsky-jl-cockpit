@@ -4,14 +4,14 @@
 --   /scripts/jl-cockpit/main.lua
 
 local SENSOR_KEYS = {
-    "left1",
-    "left2",
-    "left3",
-    "left4",
-    "right1",
-    "right2",
-    "right3",
-    "right4",
+    "lt1Source",
+    "lt2Source",
+    "lb1Source",
+    "lb2Source",
+    "rt1Source",
+    "rt2Source",
+    "rb1Source",
+    "rb2Source",
     "gauge1",
     "gauge2",
     "gauge3",
@@ -40,35 +40,35 @@ local SWITCH_LABEL_KEYS = {
 
 local SIDE_PANEL_TITLE_KEYS = {
     left = {
-        "leftPanel1Title",
-        "leftPanel2Title",
+        "panelTitleLT",
+        "panelTitleLB",
     },
     right = {
-        "rightPanel1Title",
-        "rightPanel2Title",
+        "panelTitleRT",
+        "panelTitleRB",
     },
 }
 
 local SIDE_BLOCK_KEYS = {
     left = {
-        { "left1", "left2" },
-        { "left3", "left4" },
+        { "lt1Source", "lt2Source" },
+        { "lb1Source", "lb2Source" },
     },
     right = {
-        { "right1", "right2" },
-        { "right3", "right4" },
+        { "rt1Source", "rt2Source" },
+        { "rb1Source", "rb2Source" },
     },
 }
 
 local SIDE_BLOCK_TITLE_KEYS = {
-    left1 = "left1Title",
-    left2 = "left2Title",
-    left3 = "left3Title",
-    left4 = "left4Title",
-    right1 = "right1Title",
-    right2 = "right2Title",
-    right3 = "right3Title",
-    right4 = "right4Title",
+    lt1Source = "lt1Title",
+    lt2Source = "lt2Title",
+    lb1Source = "lb1Title",
+    lb2Source = "lb2Title",
+    rt1Source = "rt1Title",
+    rt2Source = "rt2Title",
+    rb1Source = "rb1Title",
+    rb2Source = "rb2Title",
 }
 
 local LABEL_KEYS = {
@@ -76,18 +76,18 @@ local LABEL_KEYS = {
     "switchLabel2",
     "switchLabel3",
     "switchLabel4",
-    "leftPanel1Title",
-    "leftPanel2Title",
-    "rightPanel1Title",
-    "rightPanel2Title",
-    "left1Title",
-    "left2Title",
-    "left3Title",
-    "left4Title",
-    "right1Title",
-    "right2Title",
-    "right3Title",
-    "right4Title",
+    "panelTitleLT",
+    "panelTitleLB",
+    "panelTitleRT",
+    "panelTitleRB",
+    "lt1Title",
+    "lt2Title",
+    "lb1Title",
+    "lb2Title",
+    "rt1Title",
+    "rt2Title",
+    "rb1Title",
+    "rb2Title",
     "gauge1Title",
     "gauge2Title",
     "gauge3Title",
@@ -246,7 +246,25 @@ local function switchTitle(widget, index, source)
         return label
     end
 
-    return sourceLabel(source, "--")
+    return sourceLabel(source, "Switch " .. tostring(index))
+end
+
+local function defaultTelemetryTitle(key)
+    local prefix, number = key:match("^(%a+)(%d+)$")
+
+    if prefix == "gauge" then
+        return "Gauge " .. number
+    end
+
+    if prefix == "center" then
+        return "Center value " .. number
+    end
+
+    if prefix == "left" or prefix == "right" then
+        return prefix .. "-" .. number
+    end
+
+    return key
 end
 
 local function anglePoint(cx, cy, radius, angleDeg)
@@ -327,7 +345,7 @@ local function sideBlockTitle(widget, key)
         return label
     end
 
-    return sourceLabel(widget.sources[key], key:gsub("(%a+)(%d+)", "%1-%2"))
+    return sourceLabel(widget.sources[key], defaultTelemetryTitle(key))
 end
 
 local function drawSideBlock(x, y, width, height, title, value, configured)
@@ -374,7 +392,7 @@ local function centerGaugeTitle(widget, key)
         return label
     end
 
-    return sourceLabel(widget.sources[key], key:gsub("(%a+)(%d+)", "%1-%2"))
+    return sourceLabel(widget.sources[key], defaultTelemetryTitle(key))
 end
 
 local function centerValueTitle(widget, key)
@@ -385,7 +403,7 @@ local function centerValueTitle(widget, key)
         return label
     end
 
-    return sourceLabel(widget.sources[key], key:gsub("(%a+)(%d+)", "%1-%2"))
+    return sourceLabel(widget.sources[key], defaultTelemetryTitle(key))
 end
 
 local function centerGaugeRange(widget, key, defaultMinimum, defaultMaximum)
@@ -659,29 +677,29 @@ local function addTextField(widget, label, key)
 end
 
 local function configure(widget)
-    addTextField(widget, "Panel title left-1", "leftPanel1Title")
-    addSourceField(widget, "left-1", "left1")
-    addTextField(widget, "Block title left-1", "left1Title")
-    addSourceField(widget, "left-2", "left2")
-    addTextField(widget, "Block title left-2", "left2Title")
+    addTextField(widget, "Panel title LT", "panelTitleLT")
+    addSourceField(widget, "LT1 Source", "lt1Source")
+    addTextField(widget, "LT1 Title", "lt1Title")
+    addSourceField(widget, "LT2 Source", "lt2Source")
+    addTextField(widget, "LT2 Title", "lt2Title")
 
-    addTextField(widget, "Panel title left-2", "leftPanel2Title")
-    addSourceField(widget, "left-3", "left3")
-    addTextField(widget, "Block title left-3", "left3Title")
-    addSourceField(widget, "left-4", "left4")
-    addTextField(widget, "Block title left-4", "left4Title")
+    addTextField(widget, "Panel title LB", "panelTitleLB")
+    addSourceField(widget, "LB1 Source", "lb1Source")
+    addTextField(widget, "LB1 Title", "lb1Title")
+    addSourceField(widget, "LB2 Source", "lb2Source")
+    addTextField(widget, "LB2 Title", "lb2Title")
 
-    addTextField(widget, "Panel title right-1", "rightPanel1Title")
-    addSourceField(widget, "right-1", "right1")
-    addTextField(widget, "Block title right-1", "right1Title")
-    addSourceField(widget, "right-2", "right2")
-    addTextField(widget, "Block title right-2", "right2Title")
+    addTextField(widget, "Panel title RT", "panelTitleRT")
+    addSourceField(widget, "RT1 Source", "rt1Source")
+    addTextField(widget, "RT1 Title", "rt1Title")
+    addSourceField(widget, "RT2 Source", "rt2Source")
+    addTextField(widget, "RT2 Title", "rt2Title")
 
-    addTextField(widget, "Panel title right-2", "rightPanel2Title")
-    addSourceField(widget, "right-3", "right3")
-    addTextField(widget, "Block title right-3", "right3Title")
-    addSourceField(widget, "right-4", "right4")
-    addTextField(widget, "Block title right-4", "right4Title")
+    addTextField(widget, "Panel title RB", "panelTitleRB")
+    addSourceField(widget, "RB1 Source", "rb1Source")
+    addTextField(widget, "RB1 Title", "rb1Title")
+    addSourceField(widget, "RB2 Source", "rb2Source")
+    addTextField(widget, "RB2 Title", "rb2Title")
 
     addSourceField(widget, "Gauge 1 source", "gauge1")
     addTextField(widget, "Gauge 1 title", "gauge1Title")

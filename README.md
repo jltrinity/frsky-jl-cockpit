@@ -20,10 +20,14 @@ Tested on a FrSky X20 running ETHOS 1.6.6.
 
 Configure the generic side telemetry sources:
 
-- `left-1` through `left-4`
-- `right-1` through `right-4`
+- `LT1 Source` and `LT2 Source` for the left-top panel
+- `LB1 Source` and `LB2 Source` for the left-bottom panel
+- `RT1 Source` and `RT2 Source` for the right-top panel
+- `RB1 Source` and `RB2 Source` for the right-bottom panel
 
 Each side panel has an optional panel title, and each telemetry block has an optional block title. If a block title is empty, the widget uses the selected telemetry source name.
+
+Side panel title fields use the same position names: `Panel title LT`, `Panel title LB`, `Panel title RT`, and `Panel title RB`.
 
 Configure the center panel:
 
@@ -33,6 +37,8 @@ Configure the center panel:
 - `Center value 1 source`, `Center value 1 title`
 - `Center value 2 source`, `Center value 2 title`
 - `Center value 3 source`, `Center value 3 title`
+
+If a center gauge or center value title is empty, the widget uses the selected telemetry source name. If no source name is available, it falls back to `Gauge 1`, `Gauge 2`, `Gauge 3`, or `Center value 1` through `Center value 3`.
 
 Configure the lower switch strip:
 
