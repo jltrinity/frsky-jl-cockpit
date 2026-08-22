@@ -4,24 +4,48 @@ FrSky transmitter cockpit widget for visualizing telemetry data.
 
 Tested on a FrSky X20 running ETHOS 1.6.6.
 
+## Layout
+
+- Left and right side columns: two stacked panels per side, with two generic telemetry blocks per panel.
+- Center panel: three configurable analog gauges on the top row and three configurable value blocks on the bottom row.
+- Bottom strip: four switch indicators.
+
 ## Installation and Setup
 
 1. Copy `scripts/jl-cockpit` to the transmitter storage.
 2. Restart the X20.
-3. Add `Neuron Relojes` to a full-screen widget page.
-4. Configure the telemetry sources: RSSI and VFR for 2.4 GHz and 900 MHz; voltage, current, RPM, temperature, consumption, BEC voltage, and BEC current from the Neuron.
-5. Power is always calculated as ESC voltage x ESC current.
-6. Configure the transmitter sources: voltage, RTC voltage, clock/time, and RAM.
-7. Configure `Switch 1` through `Switch 4` with the switches or sources you want to display in the lower panel.
-8. If your ETHOS version supports it, configure `Switch text 1` through `Switch text 4` to display custom names.
+3. Add the cockpit widget to a full-screen widget page.
+
+## Widget Settings
+
+Configure the generic side telemetry sources:
+
+- `left-1` through `left-4`
+- `right-1` through `right-4`
+
+Each side panel has an optional panel title, and each telemetry block has an optional block title. If a block title is empty, the widget uses the selected telemetry source name.
+
+Configure the center panel:
+
+- `Gauge 1 source`, `Gauge 1 title`, `Gauge 1 min`, `Gauge 1 max`
+- `Gauge 2 source`, `Gauge 2 title`, `Gauge 2 min`, `Gauge 2 max`
+- `Gauge 3 source`, `Gauge 3 title`, `Gauge 3 min`, `Gauge 3 max`
+- `Center value 1 source`, `Center value 1 title`
+- `Center value 2 source`, `Center value 2 title`
+- `Center value 3 source`, `Center value 3 title`
+
+Configure the lower switch strip:
+
+- `Switch 1` through `Switch 4`
+- `Switch text 1` through `Switch text 4`, if your ETHOS version supports text fields
 
 ## Notes
 
+- This widget is independent from the `/scripts/neuron` script.
 - The script folder is named `jl-cockpit` to avoid detection issues with long names.
-- Only the ESC Neuron block uses analog gauges. Link, BEC, transmitter, and switch panels use the same style as `/scripts/neuron`.
+- Only the upper center row uses analog gauges. Side telemetry, lower center values, and switch panels use the same style as `/scripts/neuron`.
 - Switches interpret normalized values: `100` = up, `0` = center, `-100` = down.
-- The clock/time field is converted to `HH:MM:SS` from seconds; if ETHOS provides Unix milliseconds, it is reduced automatically.
 - To avoid `Max instructions count reached`, `wakeup()` spreads sensor reads across small batches.
-- Link blocks store the minimum RSSI for 2.4 GHz and 900 MHz, ignoring `0` values.
-- ESC gauge ranges are approximate. RPM uses `0-20000` and consumption uses `0-8000 mAh`. If your setup uses different limits, adjust them in `drawEscPanel()`.
+- Side telemetry blocks are generic and do not add fixed units such as `dB` or `%`.
+- Center gauge ranges are configured from the widget settings. Empty range fields default to `0-100`.
 - Sensor names can vary depending on the receiver, ESC, and ETHOS version. Discover all sensors first, then select each source from the widget settings.

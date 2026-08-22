@@ -4,32 +4,31 @@
 --   /scripts/jl-cockpit/main.lua
 
 local SENSOR_KEYS = {
-    "rssi24",
-    "vfr24",
-    "rssi900",
-    "vfr900",
-    "escVoltage",
-    "escCurrent",
-    "escRpm",
-    "escTemp",
-    "escConsumption",
-    "becVoltage",
-    "becCurrent",
-    "radioVoltage",
-    "rtcVoltage",
-    "radioClock",
-    "radioRam",
-    "channel1",
-    "channel2",
-    "channel3",
-    "channel4",
+    "left1",
+    "left2",
+    "left3",
+    "left4",
+    "right1",
+    "right2",
+    "right3",
+    "right4",
+    "gauge1",
+    "gauge2",
+    "gauge3",
+    "center1",
+    "center2",
+    "center3",
+    "switch1",
+    "switch2",
+    "switch3",
+    "switch4",
 }
 
 local SWITCH_KEYS = {
-    "channel1",
-    "channel2",
-    "channel3",
-    "channel4",
+    "switch1",
+    "switch2",
+    "switch3",
+    "switch4",
 }
 
 local SWITCH_LABEL_KEYS = {
@@ -37,6 +36,106 @@ local SWITCH_LABEL_KEYS = {
     "switchLabel2",
     "switchLabel3",
     "switchLabel4",
+}
+
+local SIDE_PANEL_TITLE_KEYS = {
+    left = {
+        "leftPanel1Title",
+        "leftPanel2Title",
+    },
+    right = {
+        "rightPanel1Title",
+        "rightPanel2Title",
+    },
+}
+
+local SIDE_BLOCK_KEYS = {
+    left = {
+        { "left1", "left2" },
+        { "left3", "left4" },
+    },
+    right = {
+        { "right1", "right2" },
+        { "right3", "right4" },
+    },
+}
+
+local SIDE_BLOCK_TITLE_KEYS = {
+    left1 = "left1Title",
+    left2 = "left2Title",
+    left3 = "left3Title",
+    left4 = "left4Title",
+    right1 = "right1Title",
+    right2 = "right2Title",
+    right3 = "right3Title",
+    right4 = "right4Title",
+}
+
+local LABEL_KEYS = {
+    "switchLabel1",
+    "switchLabel2",
+    "switchLabel3",
+    "switchLabel4",
+    "leftPanel1Title",
+    "leftPanel2Title",
+    "rightPanel1Title",
+    "rightPanel2Title",
+    "left1Title",
+    "left2Title",
+    "left3Title",
+    "left4Title",
+    "right1Title",
+    "right2Title",
+    "right3Title",
+    "right4Title",
+    "gauge1Title",
+    "gauge2Title",
+    "gauge3Title",
+    "gauge1Min",
+    "gauge2Min",
+    "gauge3Min",
+    "gauge1Max",
+    "gauge2Max",
+    "gauge3Max",
+    "center1Title",
+    "center2Title",
+    "center3Title",
+}
+
+local CENTER_GAUGE_KEYS = {
+    "gauge1",
+    "gauge2",
+    "gauge3",
+}
+
+local CENTER_VALUE_KEYS = {
+    "center1",
+    "center2",
+    "center3",
+}
+
+local CENTER_GAUGE_TITLE_KEYS = {
+    gauge1 = "gauge1Title",
+    gauge2 = "gauge2Title",
+    gauge3 = "gauge3Title",
+}
+
+local CENTER_GAUGE_MIN_KEYS = {
+    gauge1 = "gauge1Min",
+    gauge2 = "gauge2Min",
+    gauge3 = "gauge3Min",
+}
+
+local CENTER_GAUGE_MAX_KEYS = {
+    gauge1 = "gauge1Max",
+    gauge2 = "gauge2Max",
+    gauge3 = "gauge3Max",
+}
+
+local CENTER_VALUE_TITLE_KEYS = {
+    center1 = "center1Title",
+    center2 = "center2Title",
+    center3 = "center3Title",
 }
 
 local COLORS = {
@@ -56,7 +155,7 @@ local COLORS = {
 local READS_PER_WAKEUP = 4
 
 local function widgetName()
-    return "Neuron Relojes"
+    return "Neuron Gauges"
 end
 
 local function clamp(value, minimum, maximum)
@@ -79,6 +178,16 @@ local function formatNumber(value, decimals)
     end
 
     return string.format("%." .. decimals .. "f", value or 0)
+end
+
+local function formatTelemetryValue(value)
+    local number = value or 0
+
+    if math.abs(number) < 100 then
+        return formatNumber(number, 1)
+    end
+
+    return formatNumber(number, 0)
 end
 
 local function setFont(font)
@@ -139,62 +248,21 @@ local function switchTitle(widget, index, source)
     return sourceLabel(source, "--")
 end
 
-local function valueColor(value, amberLimit, redLimit, highIsBad)
-    if highIsBad then
-        if value >= redLimit then
-            return COLORS.red
-        end
-
-        if value >= amberLimit then
-            return COLORS.amber
-        end
-
-        return COLORS.green
-    end
-
-    if value <= redLimit then
-        return COLORS.red
-    end
-
-    if value <= amberLimit then
-        return COLORS.amber
-    end
-
-    return COLORS.green
-end
-
-local function qualityColor(value, amberLimit, redLimit)
-    return valueColor(value, amberLimit, redLimit, false)
-end
-
-local function temperatureColor(value)
-    return valueColor(value, 75, 90, true)
-end
-
-local function drawBar(x, y, width, height, value, minimum, maximum, color)
-    local fillRatio = clamp(((value or 0) - minimum) / (maximum - minimum), 0, 1)
-    local fillWidth = math.floor(width * fillRatio)
-
-    lcd.color(COLORS.panelDark)
-    lcd.drawFilledRectangle(x, y, width, height)
-
-    lcd.color(color)
-    lcd.drawFilledRectangle(x, y, fillWidth, height)
-
-    lcd.color(COLORS.border)
-    lcd.drawRectangle(x, y, width, height)
-end
-
 local function anglePoint(cx, cy, radius, angleDeg)
     local angle = math.rad(angleDeg)
 
     return cx + math.cos(angle) * radius, cy + math.sin(angle) * radius
 end
 
-local function drawGauge(x, y, width, height, title, value, minimum, maximum, unit, decimals, color)
+local function drawGauge(x, y, width, height, title, value, minimum, maximum, unit, color)
     value = value or 0
-    decimals = decimals or 0
     color = color or COLORS.cyan
+    minimum = minimum or 0
+    maximum = maximum or 100
+
+    if maximum <= minimum then
+        maximum = minimum + 1
+    end
 
     local cx = x + math.floor(width / 2)
     local cy = y + math.floor(height * 0.58)
@@ -234,125 +302,158 @@ local function drawGauge(x, y, width, height, title, value, minimum, maximum, un
         drawText(cx, y + 4, title, CENTERED, COLORS.dim, FONT_XS)
     end
 
-    drawText(x + 7, y + height - 12, formatNumber(minimum, 0), 0, COLORS.dim, FONT_XXS)
-    drawText(x + width - 7, y + height - 12, formatNumber(maximum, 0), RIGHT, COLORS.dim, FONT_XXS)
-    drawText(cx, y + height - 24, formatNumber(value, decimals), CENTERED, COLORS.white, FONT_STD)
+    drawText(x + 7, y + height - 12, formatTelemetryValue(minimum), 0, COLORS.dim, FONT_XXS)
+    drawText(cx, y + height - 12, formatTelemetryValue((minimum + maximum) / 2), CENTERED, COLORS.dim, FONT_XXS)
+    drawText(x + width - 7, y + height - 12, formatTelemetryValue(maximum), RIGHT, COLORS.dim, FONT_XXS)
+    drawText(cx, y + height - 25, formatTelemetryValue(value), CENTERED, COLORS.white, FONT_STD)
 end
 
-local function drawLinkPanel(x, y, width, height, title, rssi, rssiMinimum, vfr)
-    local rssiColor = qualityColor(rssi, 60, 45)
-    local vfrColor = qualityColor(vfr, 80, 50)
-    local minimumText = "--"
+local function sidePanelTitle(widget, side, index)
+    local key = SIDE_PANEL_TITLE_KEYS[side][index]
+    local label = widget.labels and widget.labels[key]
 
-    if rssiMinimum and rssiMinimum > 0 then
-        minimumText = formatNumber(rssiMinimum, 0) .. " dB"
+    if label and label ~= "" then
+        return label
     end
 
-    drawPanel(x, y, width, height, title)
-
-    drawText(x + 8, y + 24, "RSSI", 0, COLORS.dim, FONT_XS)
-    drawText(x + width - 8, y + 20, formatNumber(rssi, 0) .. " dB", RIGHT, rssiColor, FONT_L)
-    drawBar(x + 8, y + 51, width - 16, 9, rssi, 30, 100, rssiColor)
-
-    drawText(x + 8, y + 68, "VFR", 0, COLORS.dim, FONT_XS)
-    drawText(x + width - 8, y + 64, formatNumber(vfr, 0) .. " %", RIGHT, vfrColor, FONT_L)
-    drawBar(x + 8, y + 95, width - 16, 9, vfr, 0, 100, vfrColor)
-    drawText(x + 8, y + height - 17, "MIN " .. minimumText, 0, COLORS.dim, FONT_XS)
+    return side .. "-" .. tostring(index)
 end
 
-local function drawEscPanel(x, y, width, height, values)
+local function sideBlockTitle(widget, key)
+    local titleKey = SIDE_BLOCK_TITLE_KEYS[key]
+    local label = widget.labels and widget.labels[titleKey]
+
+    if label and label ~= "" then
+        return label
+    end
+
+    return sourceLabel(widget.sources[key], key:gsub("(%a+)(%d+)", "%1-%2"))
+end
+
+local function drawSideBlock(x, y, width, height, title, value, configured)
+    lcd.color(COLORS.panelDark)
+    lcd.drawFilledRectangle(x, y, width, height)
+
+    lcd.color(COLORS.border)
+    lcd.drawRectangle(x, y, width, height)
+
+    drawText(x + 6, y + 5, title, 0, COLORS.dim, FONT_XS)
+
+    if configured then
+        drawText(x + width - 6, y + height - 28, formatTelemetryValue(value), RIGHT, COLORS.white, FONT_L)
+    else
+        drawText(x + width - 6, y + height - 28, "--", RIGHT, COLORS.dim, FONT_L)
+    end
+end
+
+local function drawSidePanel(x, y, width, height, title, firstKey, secondKey, widget)
+    local blockGap = 4
+    local blockHeight = math.floor((height - 25 - blockGap) / 2)
+    local blockX = x + 6
+    local blockWidth = width - 12
+    local firstY = y + 20
+
+    drawPanel(x, y, width, height, title)
+    drawSideBlock(blockX, firstY, blockWidth, blockHeight, sideBlockTitle(widget, firstKey), widget.values[firstKey], widget.sources[firstKey] ~= nil)
+    drawSideBlock(blockX, firstY + blockHeight + blockGap, blockWidth, blockHeight, sideBlockTitle(widget, secondKey), widget.values[secondKey], widget.sources[secondKey] ~= nil)
+end
+
+local function drawSideColumn(x, y, width, height, gap, side, widget)
+    local panelHeight = math.floor((height - gap) / 2)
+    local panels = SIDE_BLOCK_KEYS[side]
+
+    drawSidePanel(x, y, width, panelHeight, sidePanelTitle(widget, side, 1), panels[1][1], panels[1][2], widget)
+    drawSidePanel(x, y + panelHeight + gap, width, panelHeight, sidePanelTitle(widget, side, 2), panels[2][1], panels[2][2], widget)
+end
+
+local function centerGaugeTitle(widget, key)
+    local titleKey = CENTER_GAUGE_TITLE_KEYS[key]
+    local label = widget.labels and widget.labels[titleKey]
+
+    if label and label ~= "" then
+        return label
+    end
+
+    return sourceLabel(widget.sources[key], key:gsub("(%a+)(%d+)", "%1-%2"))
+end
+
+local function centerValueTitle(widget, key)
+    local titleKey = CENTER_VALUE_TITLE_KEYS[key]
+    local label = widget.labels and widget.labels[titleKey]
+
+    if label and label ~= "" then
+        return label
+    end
+
+    return sourceLabel(widget.sources[key], key:gsub("(%a+)(%d+)", "%1-%2"))
+end
+
+local function centerGaugeRange(widget, key, defaultMinimum, defaultMaximum)
+    local minimumKey = CENTER_GAUGE_MIN_KEYS[key]
+    local maximumKey = CENTER_GAUGE_MAX_KEYS[key]
+    local minimum = tonumber(widget.labels and widget.labels[minimumKey]) or defaultMinimum
+    local maximum = tonumber(widget.labels and widget.labels[maximumKey]) or defaultMaximum
+
+    if maximum <= minimum then
+        maximum = minimum + 1
+    end
+
+    return minimum, maximum
+end
+
+local function drawCenterValueBlock(x, y, width, height, title, value, configured)
+    lcd.color(COLORS.panelDark)
+    lcd.drawFilledRectangle(x + 2, y + 2, width - 4, height - 4)
+
+    lcd.color(COLORS.border)
+    lcd.drawRectangle(x + 2, y + 2, width - 4, height - 4)
+
+    drawText(x + 8, y + 7, title, 0, COLORS.dim, FONT_XS)
+
+    if configured then
+        drawText(x + width - 8, y + math.floor(height / 2) - 2, formatTelemetryValue(value), RIGHT, COLORS.white, FONT_L)
+    else
+        drawText(x + width - 8, y + math.floor(height / 2) - 2, "--", RIGHT, COLORS.dim, FONT_L)
+    end
+end
+
+local function drawCenterPanel(x, y, width, height, widget)
+    local values = widget.values
     local cellWidth = math.floor((width - 18) / 3)
     local cellHeight = math.floor((height - 28) / 2)
     local firstX = x + 6
-    local secondX = firstX + cellWidth + 3
-    local thirdX = secondX + cellWidth + 3
     local firstY = y + 20
     local secondY = firstY + cellHeight
 
-    drawPanel(x, y, width, height, "ESC NEURON")
+    drawPanel(x, y, width, height, "CENTER")
 
-    drawGauge(firstX, firstY, cellWidth, cellHeight - 3, "TENSION", values.escVoltage, 0, 30, "V", 1, COLORS.cyan)
-    drawGauge(secondX, firstY, cellWidth, cellHeight - 3, "AMP", values.escCurrent, 0, 120, "A", 1, COLORS.amber)
-    drawGauge(thirdX, firstY, cellWidth, cellHeight - 3, "POT", values.escPower, 0, 2500, "W", 0, COLORS.white)
+    for index, key in ipairs(CENTER_GAUGE_KEYS) do
+        local gaugeX = firstX + ((index - 1) * (cellWidth + 3))
+        local minimum, maximum = centerGaugeRange(widget, key, 0, 100)
+        local color = (index == 1 and COLORS.cyan) or (index == 2 and COLORS.amber) or COLORS.white
 
-    drawGauge(firstX, secondY, cellWidth, cellHeight - 3, "RPM", values.escRpm, 0, 20000, "rpm", 0, COLORS.green)
-    drawGauge(secondX, secondY, cellWidth, cellHeight - 3, "TEMP", values.escTemp, 0, 120, "C", 0, temperatureColor(values.escTemp))
-    drawGauge(thirdX, secondY, cellWidth, cellHeight - 3, "mAh", values.escConsumption, 0, 8000, "mAh", 0, COLORS.white)
-end
-
-local function drawCompactMetricCell(x, y, width, height, title, value, unit, decimals, color)
-    local displayValue = formatNumber(value, decimals)
-
-    if unit and unit ~= "" then
-        displayValue = displayValue .. " " .. unit
+        drawGauge(gaugeX, firstY, cellWidth, cellHeight - 3, centerGaugeTitle(widget, key), values[key], minimum, maximum, "", color)
     end
 
-    lcd.color(COLORS.panelDark)
-    lcd.drawFilledRectangle(x, y, width, height)
+    for index, key in ipairs(CENTER_VALUE_KEYS) do
+        local blockX = firstX + ((index - 1) * (cellWidth + 3))
 
-    drawText(x + 6, y + 4, title, 0, COLORS.dim, FONT_XS)
-    drawText(x + width - 5, y + 18, displayValue, RIGHT, color or COLORS.white, FONT_STD)
-end
-
-local function formatClock(value)
-    local seconds = math.floor((value or 0) + 0.5)
-
-    if seconds > 100000000000 then
-        seconds = math.floor(seconds / 1000)
+        drawCenterValueBlock(blockX, secondY, cellWidth, cellHeight - 3, centerValueTitle(widget, key), values[key], widget.sources[key] ~= nil)
     end
-
-    seconds = seconds % 86400
-
-    local hours = math.floor(seconds / 3600)
-    local minutes = math.floor((seconds % 3600) / 60)
-    local secs = seconds % 60
-
-    return string.format("%02d:%02d:%02d", hours, minutes, secs)
-end
-
-local function drawClockMetricCell(x, y, width, height, title, value, color)
-    lcd.color(COLORS.panelDark)
-    lcd.drawFilledRectangle(x, y, width, height)
-
-    drawText(x + 6, y + 4, title, 0, COLORS.dim, FONT_XS)
-    drawText(x + width - 5, y + 18, formatClock(value), RIGHT, color or COLORS.white, FONT_STD)
-end
-
-local function drawBecPanel(x, y, width, height, voltage, current)
-    local rowHeight = math.floor((height - 26) / 2)
-
-    drawPanel(x, y, width, height, "BEC")
-
-    drawCompactMetricCell(x + 7, y + 20, width - 14, rowHeight - 3, "Voltaje", voltage, "V", 1, COLORS.cyan)
-    drawCompactMetricCell(x + 7, y + 20 + rowHeight, width - 14, rowHeight - 3, "Corriente", current, "A", 1, COLORS.amber)
-end
-
-local function drawRadioPanel(x, y, width, height, values)
-    local cellHeight = math.floor((height - 32) / 4)
-    local cellX = x + 7
-    local cellWidth = width - 14
-    local firstY = y + 20
-
-    drawPanel(x, y, width, height, "EMISORA")
-
-    drawCompactMetricCell(cellX, firstY, cellWidth, cellHeight - 3, "Bateria", values.radioVoltage, "V", 1, COLORS.cyan)
-    drawCompactMetricCell(cellX, firstY + cellHeight, cellWidth, cellHeight - 3, "RTC", values.rtcVoltage, "V", 2, COLORS.white)
-    drawClockMetricCell(cellX, firstY + (cellHeight * 2), cellWidth, cellHeight - 3, "Clock", values.radioClock, COLORS.amber)
-    drawCompactMetricCell(cellX, firstY + (cellHeight * 3), cellWidth, cellHeight - 3, "RAM", values.radioRam, "KB", 0, COLORS.green)
 end
 
 local function switchPosition(value)
     value = value or 0
 
     if value > 30 then
-        return "ARRIBA", -1, COLORS.green
+        return "TOP", -1, COLORS.green
     end
 
     if value < -30 then
-        return "ABAJO", 1, COLORS.red
+        return "DOWN", 1, COLORS.red
     end
 
-    return "CENTRO", 0, COLORS.amber
+    return "CENTER", 0, COLORS.amber
 end
 
 local function drawSwitch(x, y, width, height, title, value, configured)
@@ -424,7 +525,6 @@ local function create()
         values = {},
         sources = {},
         readIndex = 1,
-        minimums = {},
         labels = {},
     }
 
@@ -435,6 +535,10 @@ local function create()
 
     for _, key in ipairs(SWITCH_LABEL_KEYS) do
         widget.labels[key] = ""
+    end
+
+    for _, key in ipairs(LABEL_KEYS) do
+        widget.labels[key] = widget.labels[key] or ""
     end
 
     return widget
@@ -467,46 +571,22 @@ local function updateValue(widget, key, value)
     return false
 end
 
-local function updateMinimum(widget, key, value)
-    if (key ~= "rssi24" and key ~= "rssi900") or not value or value <= 0 then
-        return false
-    end
-
-    widget.minimums = widget.minimums or {}
-
-    if not widget.minimums[key] or value < widget.minimums[key] then
-        widget.minimums[key] = value
-        return true
-    end
-
-    return false
-end
-
 local function paint(widget)
     local screenWidth, screenHeight = lcd.getWindowSize()
     local gap = 5
     local flightHeight = math.floor(screenHeight * 0.22)
     local contentHeight = screenHeight - flightHeight - (gap * 3)
-    local linkWidth = math.floor(screenWidth * 0.25)
-    local linkHeight = math.floor((contentHeight - gap) / 2)
-    local mainX = (gap * 2) + linkWidth
-    local mainWidth = screenWidth - mainX - gap
-    local becWidth = math.floor(mainWidth * 0.23)
-    local escWidth = mainWidth - becWidth - gap
+    local sideWidth = math.floor(screenWidth * 0.20)
+    local mainX = (gap * 2) + sideWidth
+    local escWidth = screenWidth - (sideWidth * 2) - (gap * 4)
     local rightX = mainX + escWidth + gap
-    local becHeight = math.floor((contentHeight - gap) * 0.36)
-    local radioHeight = contentHeight - becHeight - gap
-
-    widget.minimums = widget.minimums or {}
 
     lcd.color(COLORS.background)
     lcd.drawFilledRectangle(0, 0, screenWidth, screenHeight)
 
-    drawLinkPanel(gap, gap, linkWidth, linkHeight, "ENLACE 2.4 GHz", widget.values.rssi24, widget.minimums.rssi24, widget.values.vfr24)
-    drawLinkPanel(gap, (gap * 2) + linkHeight, linkWidth, linkHeight, "ENLACE 900 MHz", widget.values.rssi900, widget.minimums.rssi900, widget.values.vfr900)
-    drawEscPanel(mainX, gap, escWidth, contentHeight, widget.values)
-    drawBecPanel(rightX, gap, becWidth, becHeight, widget.values.becVoltage, widget.values.becCurrent)
-    drawRadioPanel(rightX, (gap * 2) + becHeight, becWidth, radioHeight, widget.values)
+    drawSideColumn(gap, gap, sideWidth, contentHeight, gap, "left", widget)
+    drawCenterPanel(mainX, gap, escWidth, contentHeight, widget)
+    drawSideColumn(rightX, gap, sideWidth, contentHeight, gap, "right", widget)
     drawSwitchPanel(gap, (gap * 2) + contentHeight, screenWidth - (gap * 2), flightHeight, widget)
 end
 
@@ -521,7 +601,6 @@ local function wakeup(widget)
         local newValue = readSource(widget.sources[key], widget.values[key])
 
         changed = updateValue(widget, key, newValue) or changed
-        changed = updateMinimum(widget, key, newValue) or changed
 
         widget.readIndex = widget.readIndex + 1
 
@@ -530,8 +609,6 @@ local function wakeup(widget)
             break
         end
     end
-
-    changed = updateValue(widget, "escPower", (widget.values.escVoltage or 0) * (widget.values.escCurrent or 0)) or changed
 
     if changed then
         lcd.invalidate()
@@ -582,32 +659,60 @@ local function addTextField(widget, label, key)
 end
 
 local function configure(widget)
-    addSourceField(widget, "RSSI 2.4 GHz", "rssi24")
-    addSourceField(widget, "VFR 2.4 GHz", "vfr24")
-    addSourceField(widget, "RSSI 900 MHz", "rssi900")
-    addSourceField(widget, "VFR 900 MHz", "vfr900")
+    addTextField(widget, "Panel title left-1", "leftPanel1Title")
+    addSourceField(widget, "left-1", "left1")
+    addTextField(widget, "Block title left-1", "left1Title")
+    addSourceField(widget, "left-2", "left2")
+    addTextField(widget, "Block title left-2", "left2Title")
 
-    addSourceField(widget, "Neuron: voltaje ESC", "escVoltage")
-    addSourceField(widget, "Neuron: corriente ESC", "escCurrent")
-    addSourceField(widget, "Neuron: RPM", "escRpm")
-    addSourceField(widget, "Neuron: temperatura", "escTemp")
-    addSourceField(widget, "Neuron: consumo", "escConsumption")
-    addSourceField(widget, "Neuron: voltaje BEC", "becVoltage")
-    addSourceField(widget, "Neuron: corriente BEC", "becCurrent")
+    addTextField(widget, "Panel title left-2", "leftPanel2Title")
+    addSourceField(widget, "left-3", "left3")
+    addTextField(widget, "Block title left-3", "left3Title")
+    addSourceField(widget, "left-4", "left4")
+    addTextField(widget, "Block title left-4", "left4Title")
 
-    addSourceField(widget, "Emisora: voltaje", "radioVoltage")
-    addSourceField(widget, "Emisora: voltaje RTC", "rtcVoltage")
-    addSourceField(widget, "Emisora: clock", "radioClock")
-    addSourceField(widget, "Emisora: RAM", "radioRam")
+    addTextField(widget, "Panel title right-1", "rightPanel1Title")
+    addSourceField(widget, "right-1", "right1")
+    addTextField(widget, "Block title right-1", "right1Title")
+    addSourceField(widget, "right-2", "right2")
+    addTextField(widget, "Block title right-2", "right2Title")
 
-    addSourceField(widget, "Interruptor 1", "channel1")
-    addTextField(widget, "Texto interruptor 1", "switchLabel1")
-    addSourceField(widget, "Interruptor 2", "channel2")
-    addTextField(widget, "Texto interruptor 2", "switchLabel2")
-    addSourceField(widget, "Interruptor 3", "channel3")
-    addTextField(widget, "Texto interruptor 3", "switchLabel3")
-    addSourceField(widget, "Interruptor 4", "channel4")
-    addTextField(widget, "Texto interruptor 4", "switchLabel4")
+    addTextField(widget, "Panel title right-2", "rightPanel2Title")
+    addSourceField(widget, "right-3", "right3")
+    addTextField(widget, "Block title right-3", "right3Title")
+    addSourceField(widget, "right-4", "right4")
+    addTextField(widget, "Block title right-4", "right4Title")
+
+    addSourceField(widget, "Gauge 1 source", "gauge1")
+    addTextField(widget, "Gauge 1 title", "gauge1Title")
+    addTextField(widget, "Gauge 1 min", "gauge1Min")
+    addTextField(widget, "Gauge 1 max", "gauge1Max")
+
+    addSourceField(widget, "Gauge 2 source", "gauge2")
+    addTextField(widget, "Gauge 2 title", "gauge2Title")
+    addTextField(widget, "Gauge 2 min", "gauge2Min")
+    addTextField(widget, "Gauge 2 max", "gauge2Max")
+
+    addSourceField(widget, "Gauge 3 source", "gauge3")
+    addTextField(widget, "Gauge 3 title", "gauge3Title")
+    addTextField(widget, "Gauge 3 min", "gauge3Min")
+    addTextField(widget, "Gauge 3 max", "gauge3Max")
+
+    addSourceField(widget, "Center value 1 source", "center1")
+    addTextField(widget, "Center value 1 title", "center1Title")
+    addSourceField(widget, "Center value 2 source", "center2")
+    addTextField(widget, "Center value 2 title", "center2Title")
+    addSourceField(widget, "Center value 3 source", "center3")
+    addTextField(widget, "Center value 3 title", "center3Title")
+
+    addSourceField(widget, "Switch 1", "switch1")
+    addTextField(widget, "Switch text 1", "switchLabel1")
+    addSourceField(widget, "Switch 2", "switch2")
+    addTextField(widget, "Switch text 2", "switchLabel2")
+    addSourceField(widget, "Switch 3", "switch3")
+    addTextField(widget, "Switch text 3", "switchLabel3")
+    addSourceField(widget, "Switch 4", "switch4")
+    addTextField(widget, "Switch text 4", "switchLabel4")
 end
 
 local function read(widget)
@@ -617,7 +722,7 @@ local function read(widget)
 
     widget.labels = widget.labels or {}
 
-    for _, key in ipairs(SWITCH_LABEL_KEYS) do
+    for _, key in ipairs(LABEL_KEYS) do
         widget.labels[key] = storage.read(key) or ""
     end
 end
@@ -629,7 +734,7 @@ local function write(widget)
 
     widget.labels = widget.labels or {}
 
-    for _, key in ipairs(SWITCH_LABEL_KEYS) do
+    for _, key in ipairs(LABEL_KEYS) do
         storage.write(key, widget.labels[key] or "")
     end
 end
