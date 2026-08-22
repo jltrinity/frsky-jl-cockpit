@@ -31,6 +31,7 @@ Side panel title fields use the same position names: `Panel title LT`, `Panel ti
 
 Configure the center panel:
 
+- `Center title`
 - `Gauge 1 source`, `Gauge 1 title`, `Gauge 1 min`, `Gauge 1 max`
 - `Gauge 2 source`, `Gauge 2 title`, `Gauge 2 min`, `Gauge 2 max`
 - `Gauge 3 source`, `Gauge 3 title`, `Gauge 3 min`, `Gauge 3 max`
@@ -38,7 +39,7 @@ Configure the center panel:
 - `Center value 2 source`, `Center value 2 title`
 - `Center value 3 source`, `Center value 3 title`
 
-If a center gauge or center value title is empty, the widget uses the selected telemetry source name. If no source name is available, it falls back to `Gauge 1`, `Gauge 2`, `Gauge 3`, or `Center value 1` through `Center value 3`.
+If `Center title` is empty, the center panel falls back to `center-title`. If a center gauge or center value title is empty, the widget uses the selected telemetry source name. If no source name is available, it falls back to `Gauge 1`, `Gauge 2`, `Gauge 3`, or `Center value 1` through `Center value 3`.
 
 Configure the lower switch strip:
 

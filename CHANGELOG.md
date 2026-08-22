@@ -10,6 +10,7 @@ All notable changes to this project will be documented in this file.
 - Added configurable titles for side panels and telemetry blocks.
 - Added three configurable center gauges with source, title, minimum range, and maximum range settings.
 - Added three configurable lower center value blocks with source and title settings.
+- Added configurable center panel title with `center-title` fallback.
 - Added default title fallbacks for switches, side telemetry blocks, center gauges, and center value blocks.
 - Added `.gitignore` entries for `.agents/` and `.codex/`.
 

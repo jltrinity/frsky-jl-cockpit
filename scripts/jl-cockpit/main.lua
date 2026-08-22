@@ -97,6 +97,7 @@ local LABEL_KEYS = {
     "gauge1Max",
     "gauge2Max",
     "gauge3Max",
+    "centerTitle",
     "center1Title",
     "center2Title",
     "center3Title",
@@ -419,6 +420,16 @@ local function centerGaugeRange(widget, key, defaultMinimum, defaultMaximum)
     return minimum, maximum
 end
 
+local function centerPanelTitle(widget)
+    local label = widget.labels and widget.labels.centerTitle
+
+    if label and label ~= "" then
+        return label
+    end
+
+    return "center-title"
+end
+
 local function drawCenterValueBlock(x, y, width, height, title, value, configured)
     lcd.color(COLORS.panelDark)
     lcd.drawFilledRectangle(x + 2, y + 2, width - 4, height - 4)
@@ -443,7 +454,7 @@ local function drawCenterPanel(x, y, width, height, widget)
     local firstY = y + 20
     local secondY = firstY + cellHeight
 
-    drawPanel(x, y, width, height, "CENTER")
+    drawPanel(x, y, width, height, centerPanelTitle(widget))
 
     for index, key in ipairs(CENTER_GAUGE_KEYS) do
         local gaugeX = firstX + ((index - 1) * (cellWidth + 3))
@@ -700,6 +711,8 @@ local function configure(widget)
     addTextField(widget, "RB1 Title", "rb1Title")
     addSourceField(widget, "RB2 Source", "rb2Source")
     addTextField(widget, "RB2 Title", "rb2Title")
+
+    addTextField(widget, "Center title", "centerTitle")
 
     addSourceField(widget, "Gauge 1 source", "gauge1")
     addTextField(widget, "Gauge 1 title", "gauge1Title")
